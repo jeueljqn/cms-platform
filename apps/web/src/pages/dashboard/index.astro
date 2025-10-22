@@ -1,0 +1,15 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Dashboard from '../../components/react/Dashboard';
+import TipTapEditor from '../../components/react/TipTapEditor';
+---
+
+<DashboardLayout title="Dashboard">
+  <section class="max-w-5xl mx-auto px-4 py-10 space-y-8">
+    <h1 class="text-3xl font-bold text-indigo-600">My Dashboard</h1>
+    <p class="text-gray-600">Manage your blog posts below.</p>
+
+    <Dashboard client:load apiUrl={import.meta.env.API_URL} />
+    <TipTapEditor client:visible apiUrl={import.meta.env.API_URL} />
+  </section>
+</DashboardLayout>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/astro/Header.astro';
+import Footer from '../components/astro/Footer.astro';
+import RegisterForm from '../components/react/RegisterForm';
+---
+
+<BaseLayout title="Register">
+  <Header />
+  <main class="max-w-md mx-auto px-4 py-12">
+    <h1 class="text-3xl font-bold mb-6 text-indigo-600">Register</h1>
+    <RegisterForm client:load apiUrl={import.meta.env.API_URL} />
+  </main>
+  <Footer />
+</BaseLayout>

@@ -1,0 +1,68 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: cms_postgres
+    environment:
+      POSTGRES_USER: jeuelxiii
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: cmsdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - cmsnet
+
+  redis:
+    image: redis:7
+    container_name: cms_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - cmsnet
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: cms_api
+    working_dir: /app
+    command: npm run dev
+    environment:
+      DATABASE_URL: "postgresql://jeuelxiii:password@postgres:5432/cmsdb?schema=public"
+      JWT_ACCESS_SECRET: "McXVYdkRLypghOVBesPZKwfghezqmg5Ek3Fh0EdzFFbhzJAhkyK474swh93US4D7G59uzi7S17Ngd/3DhvwTEQ=="
+      JWT_REFRESH_SECRET: "z+FOVQHBrWITM9oecjBH0kDbsUAo3XMC+2aYkE1CBEPCFZx1hRhdQvtZYlgA6iyJr6H/f/F8JBi8asapFgK7zQ=="
+      REDIS_URL: "redis://redis:6379"
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - cmsnet
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: cms_web
+    working_dir: /app
+    command: npm run dev
+    environment:
+      API_URL: "http://api:3000"
+    ports:
+      - "4321:4321"
+    depends_on:
+      - api
+    networks:
+      - cmsnet
+
+volumes:
+  pgdata:
+
+networks:
+  cmsnet:
+    driver: bridge

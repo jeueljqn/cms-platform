@@ -1,0 +1,9 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import ArticleViewer from '../../components/react/ArticleViewer';
+const { slug } = Astro.params;
+---
+
+<ArticleLayout title="Blog">
+  <ArticleViewer client:load apiUrl={import.meta.env.API_URL} slug={slug!} />
+</ArticleLayout>

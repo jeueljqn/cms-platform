@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/astro/Header.astro';
+import Footer from '../../components/astro/Footer.astro';
+import ArticleCard from '../../components/astro/ArticleCard.astro';
+
+const articles = await fetch(`${import.meta.env.API_URL}/api/content`).then(r => r.json());
+---
+
+<BaseLayout title="Blog">
+  <Header />
+  <main class="max-w-4xl mx-auto px-4 py-8 space-y-4">
+    <h1 class="text-3xl font-bold mb-6">Latest Articles</h1>
+    <div class="grid gap-4">
+      {articles.map((article: unknown) => <ArticleCard article={article} />)}
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

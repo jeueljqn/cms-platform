@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  AUTHOR
+  VIEWER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(AUTHOR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  articles  Article[]
+  comments  Comment[]
+}
+
+model Article {
+  id          String           @id @default(cuid())
+  title       String
+  slug        String           @unique
+  content     String
+  authorId    String
+  author      User             @relation(fields: [authorId], references: [id])
+  publishedAt DateTime?
+  versions    ContentVersion[] @relation("ArticleVersions")
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  tags        String[]
+  comments    Comment[]        @relation("ArticleComments")
+}
+
+model ContentVersion {
+  id          String   @id @default(cuid())
+  contentId   String
+  content     Article  @relation("ArticleVersions", fields: [contentId], references: [id])
+  version     Int
+  data        Json
+  createdBy   String
+  createdAt   DateTime @default(now())
+  publishedAt DateTime?
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  articleId  String
+  article    Article  @relation("ArticleComments", fields: [articleId], references: [id])
+  authorId   String?
+  author     User?    @relation(fields: [authorId], references: [id])
+  text       String
+  parentId   String?
+  replies    Comment[] @relation("CommentReplies")
+  parent     Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+  createdAt  DateTime @default(now())
+}
